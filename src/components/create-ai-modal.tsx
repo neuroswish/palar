@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { ChangeEvent, KeyboardEvent as ReactKeyboardEvent, ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { usePrivy } from "@privy-io/react-auth";
@@ -8,6 +8,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
+  Dices,
   ImagePlus,
   Link2,
   Loader2,
@@ -41,6 +42,13 @@ const steps = [
   { title: "Preview", helper: "Review before publishing." },
 ];
 
+const exampleGoals = [
+  "Help someone find the cheapest Knicks tickets for a specific game. Ask for the game date, preferred section, budget, and how many seats they need, then compare options across ticket platforms and return the best deal with a quick explanation.",
+  "Help someone plan a last-minute date night in NYC. Ask for their neighborhood, budget, timing, food preferences, and vibe, then return a complete plan with a restaurant, backup option, and one activity nearby.",
+  "Help someone improve their dating profile. Ask for screenshots, their target audience, and what kind of relationship they want, then give a photo ranking, bio rewrite, and three opener ideas that sound natural.",
+  "Help someone decide if an apartment listing is a good deal. Ask for the listing, neighborhood, rent, fees, commute needs, and must-haves, then flag scams, estimate fair value, and summarize the tradeoffs.",
+];
+
 type CreateAiModalProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -53,6 +61,11 @@ type PublishResult = {
 
 function textInputClass(extra = "") {
   return `w-full rounded-2xl border border-[#e3e5eb] bg-white px-4 text-sm font-[440] text-zinc-950 outline-none transition placeholder:text-zinc-400 focus:border-zinc-400 ${extra}`;
+}
+
+function getProfileInitial(userIdentifier: string) {
+  const trimmedIdentifier = userIdentifier.trim();
+  return (trimmedIdentifier[0] ?? "S").toUpperCase();
 }
 
 function ModalShell({
@@ -81,10 +94,10 @@ function ModalShell({
   }, [onClose]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/55 px-3 py-4 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/36 px-3 py-4">
       <div
         aria-modal="true"
-        className="flex max-h-[calc(100vh-2rem)] w-full max-w-[760px] flex-col overflow-hidden rounded-[28px] border border-white/10 bg-white shadow-[0_24px_70px_rgba(15,23,42,0.22)]"
+        className="flex max-h-[calc(100vh-2rem)] w-full max-w-[700px] flex-col overflow-hidden rounded-[22px] bg-white shadow-[0_18px_48px_rgba(15,23,42,0.16)]"
         role="dialog"
       >
         {children}
@@ -96,7 +109,7 @@ function ModalShell({
 function DisabledCreateModal({ onClose }: { onClose: () => void }) {
   return (
     <ModalShell onClose={onClose}>
-      <div className="flex justify-end px-5 py-3">
+      <div className="flex justify-end px-5 pt-4">
         <button
           aria-label="Close create AI modal"
           className="grid h-8 w-8 place-items-center rounded-full text-zinc-400 transition hover:bg-zinc-100 hover:text-zinc-950"
@@ -112,6 +125,45 @@ function DisabledCreateModal({ onClose }: { onClose: () => void }) {
         </p>
       </div>
     </ModalShell>
+  );
+}
+
+function CharacterProgress({
+  current,
+  limit,
+  progress,
+}: {
+  current: number;
+  limit: number;
+  progress: number;
+}) {
+  const radius = 10;
+  const circumference = 2 * Math.PI * radius;
+  const strokeOffset = circumference * (1 - progress);
+
+  return (
+    <svg
+      aria-label={`${current} of ${limit} characters used`}
+      className="h-7 w-7 shrink-0"
+      title={`${current}/${limit} characters`}
+      viewBox="0 0 28 28"
+    >
+      <circle cx="14" cy="14" fill="none" r={radius} stroke="#e5e7eb" strokeWidth="3" />
+      {current > 0 ? (
+        <circle
+          cx="14"
+          cy="14"
+          fill="none"
+          r={radius}
+          stroke="#1d9bf0"
+          strokeDasharray={circumference}
+          strokeDashoffset={strokeOffset}
+          strokeLinecap="round"
+          strokeWidth="3"
+          transform="rotate(-90 14 14)"
+        />
+      ) : null}
+    </svg>
   );
 }
 
@@ -131,8 +183,35 @@ function CreateAiModalContent({ onClose }: { onClose: () => void }) {
   const [photoName, setPhotoName] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isPublishing, setIsPublishing] = useState(false);
+  const [exampleIndex, setExampleIndex] = useState(0);
+  const [exampleAnimationPhase, setExampleAnimationPhase] = useState<"idle" | "out" | "in">("idle");
+  const [shuffleAnimationCount, setShuffleAnimationCount] = useState(0);
+  const goalInputRef = useRef<HTMLTextAreaElement>(null);
+  const sourceInputRef = useRef<HTMLInputElement>(null);
+  const nameInputRef = useRef<HTMLInputElement>(null);
   const goalCharacterLimit = 1200;
   const goalCharacterProgress = Math.min(goal.length / goalCharacterLimit, 1);
+  const creatorName = user?.email?.address ?? "Swish profile";
+  const creatorInitial = getProfileInitial(creatorName);
+
+  useEffect(() => {
+    const inputByStep = [goalInputRef.current, sourceInputRef.current, nameInputRef.current];
+    const inputToFocus = inputByStep[step];
+
+    const focusInput = () => {
+      inputToFocus?.focus({ preventScroll: true });
+
+      if (inputToFocus instanceof HTMLTextAreaElement || inputToFocus instanceof HTMLInputElement) {
+        const cursorPosition = inputToFocus.value.length;
+        inputToFocus.setSelectionRange(cursorPosition, cursorPosition);
+      }
+    };
+
+    window.requestAnimationFrame(focusInput);
+    const focusTimer = window.setTimeout(focusInput, 80);
+
+    return () => window.clearTimeout(focusTimer);
+  }, [step]);
 
   const inferredName = useMemo(() => {
     const cleaned = goal
@@ -229,9 +308,33 @@ function CreateAiModalContent({ onClose }: { onClose: () => void }) {
     setStep((currentStep) => Math.min(steps.length - 1, currentStep + 1));
   };
 
+  const showExampleGoal = () => {
+    if (exampleAnimationPhase !== "idle") {
+      return;
+    }
+
+    const nextExample = exampleGoals[exampleIndex];
+
+    setShuffleAnimationCount((currentCount) => currentCount + 1);
+    setExampleAnimationPhase("out");
+
+    window.setTimeout(() => {
+      setGoal(nextExample);
+      setExampleIndex((currentIndex) => (currentIndex + 1) % exampleGoals.length);
+      setExampleAnimationPhase("in");
+
+      window.requestAnimationFrame(() => {
+        goalInputRef.current?.focus({ preventScroll: true });
+        goalInputRef.current?.setSelectionRange(nextExample.length, nextExample.length);
+        window.setTimeout(() => setExampleAnimationPhase("idle"), 20);
+      });
+    }, 130);
+  };
+
   return (
     <ModalShell onClose={onClose}>
-      <div className="flex justify-end px-5 py-3">
+      <div className="flex items-center justify-between px-4 pb-0 pt-3 sm:px-6">
+        <p className="text-base font-[650] text-zinc-950">Create AI</p>
         <button
           aria-label="Close create AI modal"
           className="grid h-8 w-8 place-items-center rounded-full text-zinc-400 transition hover:bg-zinc-100 hover:text-zinc-950"
@@ -243,31 +346,31 @@ function CreateAiModalContent({ onClose }: { onClose: () => void }) {
       </div>
 
       <>
-        <div className="min-h-[350px] overflow-y-auto px-5 py-6">
+        <div className="overflow-y-auto px-4 pb-2 pt-1 sm:px-6">
             {step === 0 ? (
-              <div>
-                <div className="relative">
-                  <textarea
-                    autoFocus
-                    className="w-full min-h-[260px] resize-none bg-transparent pb-10 pr-10 text-base font-[440] leading-7 text-zinc-950 outline-none placeholder:text-zinc-400"
-                    maxLength={goalCharacterLimit}
-                    onChange={(event) => setGoal(event.target.value)}
-                    placeholder={
-                      "Describe the job, the magic moment, and what someone should get back after they tap Start.\n\nExample: Help someone book a last-minute table at a great NYC restaurant tonight based on their party size, neighborhood, and budget."
-                    }
-                    value={goal}
-                  />
-                  <div
-                    aria-label={`${goal.length} of ${goalCharacterLimit} characters used`}
-                    className="absolute bottom-1 right-1 grid h-4 w-4 place-items-center rounded-full"
-                    style={{
-                      background: `conic-gradient(#2563eb ${goalCharacterProgress * 360}deg, #e5e7eb 0deg)`,
-                    }}
-                    title={`${goal.length}/${goalCharacterLimit} characters`}
-                  >
-                    <div className="h-2.5 w-2.5 rounded-full bg-white" />
-                  </div>
+              <div className="flex items-start gap-3">
+                <div
+                  aria-label={creatorName}
+                  className="mt-1 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-zinc-950 text-sm font-[650] text-white shadow-sm shadow-black/[0.08] ring-1 ring-black/[0.06]"
+                  title={creatorName}
+                >
+                  {creatorInitial}
                 </div>
+                <textarea
+                  autoFocus
+                  className={`min-h-[116px] w-full resize-none bg-transparent pr-2 text-base font-[440] leading-7 text-zinc-950 caret-zinc-950 outline-none transition duration-150 placeholder:text-zinc-400 sm:min-h-[132px] ${
+                    exampleAnimationPhase === "out"
+                      ? "-translate-y-1 opacity-0"
+                      : exampleAnimationPhase === "in"
+                        ? "translate-y-1 opacity-0"
+                        : "translate-y-0 opacity-100"
+                  }`}
+                  maxLength={goalCharacterLimit}
+                  onChange={(event) => setGoal(event.target.value)}
+                  placeholder="Describe the job, the magic moment, and what someone should get back after they tap Start."
+                  ref={goalInputRef}
+                  value={goal}
+                />
               </div>
             ) : null}
 
@@ -287,6 +390,7 @@ function CreateAiModalContent({ onClose }: { onClose: () => void }) {
                       onChange={(event) => setSourceInput(event.target.value)}
                       onKeyDown={handleSourceKeyDown}
                       placeholder="Paste a link, document name, or dataset note"
+                      ref={sourceInputRef}
                       value={sourceInput}
                     />
                   </div>
@@ -354,6 +458,7 @@ function CreateAiModalContent({ onClose }: { onClose: () => void }) {
                         maxLength={90}
                         onChange={(event) => setName(event.target.value)}
                         placeholder="Last-minute restaurant hunter"
+                        ref={nameInputRef}
                         value={name}
                       />
                     </label>
@@ -456,7 +561,7 @@ function CreateAiModalContent({ onClose }: { onClose: () => void }) {
             ) : null}
         </div>
 
-        <div className="flex items-center justify-between gap-3 px-5 py-4">
+        <div className="flex items-center justify-between gap-3 px-3 py-3">
             {step > 0 ? (
               <button
                 className="inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-[600] text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-950 disabled:opacity-40"
@@ -468,39 +573,55 @@ function CreateAiModalContent({ onClose }: { onClose: () => void }) {
                 Back
               </button>
             ) : (
-              <div className="h-10 w-[88px]" />
+              <button
+                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[#e2e4e8] bg-white px-4 text-sm font-[600] text-zinc-700 transition hover:border-zinc-300 hover:bg-zinc-50"
+                onClick={showExampleGoal}
+                type="button"
+              >
+                <Dices className="h-4 w-4 shuffle-dice-roll" key={shuffleAnimationCount} />
+                Shuffle
+              </button>
             )}
             <div className="min-w-0 flex-1 text-center text-xs font-[500] text-red-500">{error}</div>
-            {step < steps.length - 1 ? (
-              <button
-                className="inline-flex h-10 items-center gap-2 rounded-full bg-zinc-950 px-5 text-sm font-[600] text-white transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-40"
-                disabled={!canContinue}
-                onClick={goToNextStep}
-                type="button"
-              >
-                Next
-                <ArrowRight className="h-4 w-4" />
-              </button>
-            ) : (
-              <button
-                className="inline-flex h-10 items-center gap-2 rounded-full bg-blue-600 px-5 text-sm font-[650] text-white shadow-sm shadow-blue-600/20 transition hover:bg-blue-500 disabled:cursor-wait disabled:opacity-60"
-                disabled={isPublishing}
-                onClick={publishAi}
-                type="button"
-              >
-                {isPublishing ? (
-                  <>
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    Publishing...
-                  </>
-                ) : (
-                  <>
-                    <Check className="h-4 w-4" />
-                    Publish AI
-                  </>
-                )}
-              </button>
-            )}
+            <div className="flex shrink-0 items-center gap-3">
+              {step === 0 ? (
+                <CharacterProgress
+                  current={goal.length}
+                  limit={goalCharacterLimit}
+                  progress={goalCharacterProgress}
+                />
+              ) : null}
+              {step < steps.length - 1 ? (
+                <button
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full bg-zinc-950 px-4 text-sm font-[600] text-white transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-40"
+                  disabled={!canContinue}
+                  onClick={goToNextStep}
+                  type="button"
+                >
+                  Next
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+              ) : (
+                <button
+                  className="inline-flex h-10 items-center gap-2 rounded-full bg-blue-600 px-5 text-sm font-[650] text-white shadow-sm shadow-blue-600/20 transition hover:bg-blue-500 disabled:cursor-wait disabled:opacity-60"
+                  disabled={isPublishing}
+                  onClick={publishAi}
+                  type="button"
+                >
+                  {isPublishing ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      Publishing...
+                    </>
+                  ) : (
+                    <>
+                      <Check className="h-4 w-4" />
+                      Publish AI
+                    </>
+                  )}
+                </button>
+              )}
+            </div>
         </div>
       </>
     </ModalShell>

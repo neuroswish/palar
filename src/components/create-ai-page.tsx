@@ -20,7 +20,7 @@ function CreateHeader({ onCreateClick }: { onCreateClick: () => void }) {
     <header className="fixed inset-x-0 top-0 z-10 bg-white/90 backdrop-blur">
       <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between px-4 sm:px-6">
         <Link className="text-lg font-semibold tracking-normal text-zinc-950" href="/">
-          ares
+          swish
         </Link>
         <div className="flex items-center gap-4">
           <PrimaryNav active="create" onCreateClick={onCreateClick} />

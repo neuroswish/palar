@@ -17,8 +17,17 @@ function PrivyAuthButton() {
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
 
+  if (!ready) {
+    return (
+      <div
+        aria-label="Loading profile"
+        className="h-8 w-8 shrink-0 rounded-full bg-zinc-950 shadow-sm shadow-black/[0.08] ring-1 ring-black/[0.06]"
+      />
+    );
+  }
+
   if (authenticated) {
-    const displayName = user?.email?.address ?? "Ares profile";
+    const displayName = user?.email?.address ?? "Swish profile";
 
     return (
       <div className="flex items-center gap-3">
@@ -88,7 +97,6 @@ function PrivyAuthButton() {
   return (
     <button
       className="h-8 rounded-full bg-black px-3 text-sm font-medium text-white transition hover:bg-zinc-800 disabled:cursor-wait"
-      disabled={!ready}
       onClick={() => login({ loginMethods: ["email"] })}
     >
       Sign in

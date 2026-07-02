@@ -5,8 +5,8 @@ import { Copy } from "lucide-react";
 import { AuthButton } from "@/components/auth-button";
 
 export const metadata: Metadata = {
-  title: "About | Ares",
-  description: "Learn about Ares and the AI markets we are building.",
+  title: "About | Swish",
+  description: "Learn about Swish and the AI markets we are building.",
 };
 
 const contents = ["Getting started", "Create an AI", "Run a market", "Payments"];
@@ -14,7 +14,7 @@ const contents = ["Getting started", "Create an AI", "Run a market", "Payments"]
 const sections = [
   {
     eyebrow: "Getting started",
-    body: "Ares lets people discover, create, and run custom AIs from a shared marketplace. Start with a specific use case, describe the output you want, and publish it as a market.",
+    body: "Swish lets people discover, create, and run custom AIs from a shared marketplace. Start with a specific use case, describe the output you want, and publish it as a market.",
     code: "Create a market -> describe the job -> publish",
   },
   {
@@ -30,7 +30,7 @@ const sections = [
   {
     eyebrow: "Payments",
     title: "Usage-based runs",
-    body: "Markets can eventually charge for completed AI work. For now, Ares tracks plays and keeps the product simple while the marketplace learns which jobs people actually want.",
+    body: "Markets can eventually charge for completed AI work. For now, Swish tracks plays and keeps the product simple while the marketplace learns which jobs people actually want.",
   },
 ];
 
@@ -40,7 +40,7 @@ export default function AboutPage() {
       <header className="fixed inset-x-0 top-0 z-10 bg-white/90 backdrop-blur">
         <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between px-4 sm:px-6">
           <Link className="text-lg font-semibold tracking-normal text-zinc-950" href="/">
-            ares
+            swish
           </Link>
           <nav className="flex items-center gap-5">
             <Link className="hidden text-sm font-[520] text-zinc-500 transition hover:text-zinc-950 sm:inline" href="/">
@@ -57,10 +57,10 @@ export default function AboutPage() {
       <section className="mx-auto w-full max-w-7xl px-4 pb-24 pt-28 sm:px-6 sm:pt-32">
         <div className="max-w-none">
           <h1 className="max-w-[1220px] text-[38px] font-[300] leading-[1.12] tracking-normal text-zinc-950 sm:text-[50px] lg:text-[62px]">
-            Ares is a marketplace to <span className="whitespace-nowrap">democratize superintelligence.</span>
+            Swish is a marketplace to <span className="whitespace-nowrap">democratize superintelligence.</span>
           </h1>
           <p className="mt-8 max-w-3xl text-lg font-[430] leading-8 text-zinc-500">
-            Ares is an AI marketplace. Create your own custom AIs and share them with the world.
+            Swish is an AI marketplace. Create your own custom AIs and share them with the world.
           </p>
         </div>
 
@@ -70,14 +70,14 @@ export default function AboutPage() {
               Documentation
             </h2>
             <p className="mt-3 text-lg font-[360] leading-7 text-zinc-400">
-              Create markets, run AIs, and build with Ares.
+              Create markets, run AIs, and build with Swish.
             </p>
           </div>
 
           <div className="mt-7 grid gap-4 lg:grid-cols-[minmax(0,1fr)_150px] lg:items-center">
             <div className="flex h-16 items-center justify-between rounded-xl border border-[#e9e8e3] bg-[#fafafa] px-5">
               <code className="truncate font-mono text-base font-[400] text-zinc-800 sm:text-lg">
-                https://ares.market/docs/llms.txt
+                https://swish.market/docs/llms.txt
               </code>
               <Copy className="ml-4 h-5 w-5 shrink-0 text-zinc-300" strokeWidth={1.8} />
             </div>

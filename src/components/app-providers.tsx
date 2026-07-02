@@ -22,7 +22,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
         appearance: {
           theme: "light",
           accentColor: "#09090b",
-          landingHeader: "Sign in to Ares",
+          landingHeader: "Sign in to Swish",
           loginMessage: "Enter your email to continue.",
           walletList: [],
           walletChainType: "solana-only",

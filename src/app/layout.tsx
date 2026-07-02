@@ -4,7 +4,7 @@ import { AppProviders } from "@/components/app-providers";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Ares",
+  title: "Swish",
   description: "An AI marketplace for getting work done.",
 };
 
