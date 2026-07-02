@@ -1,11 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import { usePrivy } from "@privy-io/react-auth";
 import { Search } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { RefObject } from "react";
 
+import { isPrivyConfigured } from "@/components/app-providers";
 import { AuthButton } from "@/components/auth-button";
+import { CreateAiModal } from "@/components/create-ai-modal";
 import { MarketAvatar } from "@/components/market-avatar";
 import { PrimaryNav } from "@/components/primary-nav";
 import type { Market } from "@/lib/markets";
@@ -95,8 +98,36 @@ function MarketSearch({
   );
 }
 
+function PrivyCreateNav({ onOpenCreate }: { onOpenCreate: () => void }) {
+  const { authenticated, login, ready } = usePrivy();
+
+  const handleCreateClick = () => {
+    if (!ready) {
+      return;
+    }
+
+    if (!authenticated) {
+      login({ loginMethods: ["email"] });
+      return;
+    }
+
+    onOpenCreate();
+  };
+
+  return <PrimaryNav active="markets" onCreateClick={handleCreateClick} />;
+}
+
+function CreateNav({ onOpenCreate }: { onOpenCreate: () => void }) {
+  if (!isPrivyConfigured) {
+    return <PrimaryNav active="markets" onCreateClick={onOpenCreate} />;
+  }
+
+  return <PrivyCreateNav onOpenCreate={onOpenCreate} />;
+}
+
 export function MarketBrowser({ markets }: { markets: Market[] }) {
   const [activeCategory, setActiveCategory] = useState("All");
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [query, setQuery] = useState("");
   const desktopSearchRef = useRef<HTMLInputElement | null>(null);
   const mobileSearchRef = useRef<HTMLInputElement | null>(null);
@@ -170,7 +201,7 @@ export function MarketBrowser({ markets }: { markets: Market[] }) {
             setQuery={setQuery}
           />
           <div className="ml-auto flex shrink-0 items-center gap-4 md:ml-0">
-            <PrimaryNav active="markets" />
+            <CreateNav onOpenCreate={() => setIsCreateModalOpen(true)} />
             <AuthButton />
           </div>
         </div>
@@ -219,6 +250,7 @@ export function MarketBrowser({ markets }: { markets: Market[] }) {
           <div className="mt-16 text-center text-sm font-[500] text-zinc-400">No markets found</div>
         ) : null}
       </section>
+      <CreateAiModal open={isCreateModalOpen} onOpenChange={setIsCreateModalOpen} />
     </main>
   );
 }

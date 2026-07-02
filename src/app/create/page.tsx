@@ -3,8 +3,8 @@ import type { Metadata } from "next";
 import { CreateAiPage } from "@/components/create-ai-page";
 
 export const metadata: Metadata = {
-  title: "Create market | Ares",
-  description: "Create an AI market on Ares.",
+  title: "Create AI | Ares",
+  description: "Create an AI on Ares.",
 };
 
 export default function CreatePage() {

@@ -23,6 +23,17 @@ function readString(value: unknown) {
   return typeof value === "string" ? value.trim() : "";
 }
 
+function readStringArray(value: unknown) {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+
+  return value
+    .map((item) => readString(item))
+    .filter(Boolean)
+    .slice(0, 8);
+}
+
 function slugify(value: string) {
   const slug = value
     .toLowerCase()
@@ -113,6 +124,9 @@ export async function POST(request: Request) {
   const price = readString(input.price) || "$0";
   const brief = readString(input.brief) || "Tell us what you want this AI to handle.";
   const creatorEmail = readString(input.creatorEmail) || null;
+  const dataSources = readStringArray(input.dataSources);
+  const sourceNotes = readString(input.sourceNotes);
+  const emoji = readString(input.emoji) || "✨";
 
   if (name.length < 3 || name.length > 90) {
     return NextResponse.json({ error: "Market title must be between 3 and 90 characters." }, { status: 400 });
@@ -126,6 +140,15 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Category must be between 2 and 40 characters." }, { status: 400 });
   }
 
+  if (emoji.length > 8) {
+    return NextResponse.json({ error: "Emoji must be short." }, { status: 400 });
+  }
+
+  const sourceExamples = [...dataSources, sourceNotes].filter(Boolean).slice(0, 4);
+  const deliverables =
+    dataSources.length > 0 || sourceNotes
+      ? [...defaultDeliverables, "Use attached source context"]
+      : defaultDeliverables;
   const slug = await createUniqueSlug(slugify(name));
   const market: MarketInsert = {
     creator_privy_user_id: verifiedUser.user_id,
@@ -139,15 +162,15 @@ export async function POST(request: Request) {
     play_count: 0,
     accent: "from-white to-zinc-50",
     avatar: "emoji",
-    emoji: "✨",
+    emoji,
     volume: "$0",
     requests: "0",
     active_agents: "1",
     confidence: "-",
     brief,
     timeline: "on demand",
-    examples: [brief],
-    deliverables: defaultDeliverables,
+    examples: sourceExamples.length > 0 ? [brief, ...sourceExamples] : [brief],
+    deliverables,
     status: "published",
   };
 
