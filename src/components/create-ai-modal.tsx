@@ -145,9 +145,9 @@ function CharacterProgress({
     <svg
       aria-label={`${current} of ${limit} characters used`}
       className="h-7 w-7 shrink-0"
-      title={`${current}/${limit} characters`}
       viewBox="0 0 28 28"
     >
+      <title>{`${current}/${limit} characters`}</title>
       <circle cx="14" cy="14" fill="none" r={radius} stroke="#e5e7eb" strokeWidth="3" />
       {current > 0 ? (
         <circle
