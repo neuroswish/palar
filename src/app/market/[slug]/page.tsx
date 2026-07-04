@@ -6,7 +6,7 @@ import { ArrowUp, ImageIcon, Paperclip, Smile } from "lucide-react";
 import { AuthButton } from "@/components/auth-button";
 import { MarketAvatar } from "@/components/market-avatar";
 import { MarketWorkspaceScroller } from "@/components/market-workspace-scroller";
-import { getMarketBySlug, getMarketSlugs } from "@/lib/markets";
+import { getMarketBySlug, getMarketSlugs, type Market } from "@/lib/markets";
 
 type MarketPageProps = {
   params: Promise<{
@@ -118,8 +118,73 @@ const personalTrainerChatMessages = [
   },
 ];
 
+type ChatMessage = (typeof dummyChatMessages)[number];
+
 function getChatMessages(market: { slug: string }) {
   return market.slug === "personal-trainer" ? personalTrainerChatMessages : dummyChatMessages;
+}
+
+function MessageBubble({ message }: { message: ChatMessage }) {
+  const isUser = message.side === "user";
+
+  return (
+    <div
+      className={
+        isUser
+          ? "ml-auto mr-1 max-w-2xl rounded-full bg-zinc-950 px-5 py-3 text-white"
+          : "ml-1 max-w-2xl rounded-full border border-[#eef0f4] bg-[#fafafa] px-5 py-3"
+      }
+    >
+      <p className={isUser ? "text-sm font-[440] leading-6 text-white/80" : "text-sm font-[440] leading-6 text-zinc-500"}>
+        {message.text}
+      </p>
+    </div>
+  );
+}
+
+function DraftOutputPreview({ market }: { market: Market }) {
+  return (
+    <div className="max-w-3xl rounded-2xl border border-[#eef0f4] bg-white p-4 shadow-[0_1px_2px_rgba(17,24,39,0.03)]">
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-sm font-[650] text-zinc-950">Draft output preview</p>
+        <span className="rounded-full bg-[#eef3ff] px-2.5 py-1 text-xs font-[650] text-[#5578e8]">ready after start</span>
+      </div>
+      <ul className="mt-3 space-y-2 text-sm font-[440] leading-6 text-zinc-500">
+        {market.deliverables.map((deliverable) => (
+          <li key={deliverable} className="flex gap-3">
+            <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-zinc-300" />
+            {deliverable}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function PromptInput({ market }: { market: Market }) {
+  return (
+    <div className="flex items-end gap-3 rounded-full border border-[#e7e9ef] bg-white p-2 shadow-[0_8px_16px_rgba(0,0,0,0.06)]">
+      <button
+        className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-zinc-400 transition hover:bg-[#fafafa] hover:text-zinc-700"
+        type="button"
+        aria-label="Attach context"
+      >
+        <Paperclip className="h-4 w-4" />
+      </button>
+      <textarea
+        className="max-h-28 min-h-10 flex-1 resize-none bg-transparent py-2 text-sm font-[440] leading-6 text-zinc-700 outline-none placeholder:text-zinc-400"
+        placeholder={`Ask ${market.name} a follow-up...`}
+        rows={1}
+      />
+      <button
+        className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-zinc-950 text-white transition hover:bg-zinc-800"
+        type="button"
+        aria-label="Send prompt"
+      >
+        <ArrowUp className="h-5 w-5" strokeWidth={2.4} />
+      </button>
+    </div>
+  );
 }
 
 export async function generateMetadata({ params }: MarketPageProps): Promise<Metadata> {
@@ -161,8 +226,27 @@ export default async function MarketPage({ params }: MarketPageProps) {
         </div>
       </header>
 
-      <section className="mx-auto w-full max-w-7xl px-4 pb-20 pt-24 sm:px-6">
-        <div className="max-w-4xl">
+      <section className="mx-auto w-full max-w-7xl px-4 pb-36 pt-14 sm:px-6 md:pb-20 md:pt-24">
+        <div className="sticky top-14 z-20 -mx-4 flex items-center gap-3 border-b border-[#eceff5] bg-white/90 px-4 py-3 backdrop-blur-xl sm:-mx-6 sm:px-6 md:hidden">
+          <MarketAvatar
+            accent={market.accent}
+            avatar={market.avatar}
+            image={market.image}
+            imageAlt={market.imageAlt}
+            emoji={market.emoji}
+            size="sm"
+          />
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-base font-[680] leading-5 tracking-normal text-zinc-950">{market.name}</p>
+            <div className="mt-0.5 flex items-center gap-2 text-xs font-[520] text-zinc-500">
+              <span>{market.users}</span>
+              <span className="text-zinc-300">·</span>
+              <span>{market.category}</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="hidden max-w-4xl md:block">
           <div className="flex items-start gap-4 sm:gap-5">
             <MarketAvatar
               accent={market.accent}
@@ -186,7 +270,37 @@ export default async function MarketPage({ params }: MarketPageProps) {
           <p className="mt-5 max-w-3xl text-base font-[440] leading-7 text-zinc-500 sm:text-lg">{market.description}</p>
         </div>
 
-        <section className="mt-10 overflow-hidden rounded-[18px] border border-[#e2e7f4] bg-white shadow-[0_1px_2px_rgba(17,24,39,0.04)]">
+        <p className="pt-5 text-base font-[440] leading-7 text-zinc-500 md:hidden">{market.description}</p>
+
+        <section className="mt-8 md:hidden">
+          <div className="flex flex-col gap-5 pb-4">
+            <div className="ml-1 max-w-2xl rounded-full border border-[#eef0f4] bg-[#fafafa] px-5 py-3">
+              <p className="text-sm font-[440] leading-6 text-zinc-500">
+                Start this market and I will gather the right inputs, run the AI, and show the output here.
+              </p>
+            </div>
+
+            <div className="ml-auto mr-1 max-w-2xl rounded-full bg-zinc-950 px-5 py-3 text-white">
+              <p className="text-sm font-[440] leading-6 text-white/80">{market.examples[0]}</p>
+            </div>
+
+            {chatMessages.slice(0, 2).map((message) => (
+              <MessageBubble key={message.text} message={message} />
+            ))}
+
+            <DraftOutputPreview market={market} />
+
+            {chatMessages.slice(2).map((message) => (
+              <MessageBubble key={message.text} message={message} />
+            ))}
+          </div>
+        </section>
+
+        <div className="fixed inset-x-0 bottom-0 z-30 bg-gradient-to-t from-white via-white to-white/0 px-4 pb-[calc(env(safe-area-inset-bottom)+14px)] pt-9 md:hidden">
+          <PromptInput market={market} />
+        </div>
+
+        <section className="mt-10 hidden overflow-hidden rounded-[18px] border border-[#e2e7f4] bg-white shadow-[0_1px_2px_rgba(17,24,39,0.04)] md:block">
           <div className="relative min-h-[560px] bg-white">
             <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-7 bg-gradient-to-b from-white via-white/75 to-transparent backdrop-blur-[1px]" />
 
@@ -202,88 +316,19 @@ export default async function MarketPage({ params }: MarketPageProps) {
               </div>
 
               {chatMessages.slice(0, 2).map((message) => (
-                <div
-                  className={
-                    message.side === "user"
-                      ? "ml-auto mr-1 max-w-2xl rounded-full bg-zinc-950 px-5 py-3 text-white"
-                      : "ml-1 max-w-2xl rounded-full border border-[#eef0f4] bg-[#fafafa] px-5 py-3"
-                  }
-                  key={message.text}
-                >
-                  <p
-                    className={
-                      message.side === "user"
-                        ? "text-sm font-[440] leading-6 text-white/80"
-                        : "text-sm font-[440] leading-6 text-zinc-500"
-                    }
-                  >
-                    {message.text}
-                  </p>
-                </div>
+                <MessageBubble key={message.text} message={message} />
               ))}
 
-              <div className="max-w-3xl rounded-2xl border border-[#eef0f4] bg-white p-4 shadow-[0_1px_2px_rgba(17,24,39,0.03)]">
-                <div className="flex items-center justify-between gap-3">
-                  <p className="text-sm font-[650] text-zinc-950">Draft output preview</p>
-                  <span className="rounded-full bg-[#eef3ff] px-2.5 py-1 text-xs font-[650] text-[#5578e8]">
-                    ready after start
-                  </span>
-                </div>
-                <ul className="mt-3 space-y-2 text-sm font-[440] leading-6 text-zinc-500">
-                  {market.deliverables.map((deliverable) => (
-                    <li key={deliverable} className="flex gap-3">
-                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-zinc-300" />
-                      {deliverable}
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              <DraftOutputPreview market={market} />
 
               {chatMessages.slice(2).map((message) => (
-                <div
-                  className={
-                    message.side === "user"
-                      ? "ml-auto mr-1 max-w-2xl rounded-full bg-zinc-950 px-5 py-3 text-white"
-                      : "ml-1 max-w-2xl rounded-full border border-[#eef0f4] bg-[#fafafa] px-5 py-3"
-                  }
-                  key={message.text}
-                >
-                  <p
-                    className={
-                      message.side === "user"
-                        ? "text-sm font-[440] leading-6 text-white/80"
-                        : "text-sm font-[440] leading-6 text-zinc-500"
-                    }
-                  >
-                    {message.text}
-                  </p>
-                </div>
+                <MessageBubble key={message.text} message={message} />
               ))}
             </MarketWorkspaceScroller>
 
             <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-28 bg-gradient-to-t from-white via-white/90 to-transparent" />
             <div className="absolute inset-x-5 bottom-4 z-30 sm:inset-x-6 lg:inset-x-8">
-              <div className="flex items-end gap-3 rounded-full border border-[#e7e9ef] bg-white p-2 shadow-[0_8px_16px_rgba(0,0,0,0.06)]">
-                <button
-                  className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-zinc-400 transition hover:bg-[#fafafa] hover:text-zinc-700"
-                  type="button"
-                  aria-label="Attach context"
-                >
-                  <Paperclip className="h-4 w-4" />
-                </button>
-                <textarea
-                  className="max-h-28 min-h-10 flex-1 resize-none bg-transparent py-2 text-sm font-[440] leading-6 text-zinc-700 outline-none placeholder:text-zinc-400"
-                  placeholder={`Ask ${market.name} a follow-up...`}
-                  rows={1}
-                />
-                <button
-                  className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-zinc-950 text-white transition hover:bg-zinc-800"
-                  type="button"
-                  aria-label="Send prompt"
-                >
-                  <ArrowUp className="h-5 w-5" strokeWidth={2.4} />
-                </button>
-              </div>
+              <PromptInput market={market} />
             </div>
           </div>
         </section>
