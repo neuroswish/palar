@@ -54,17 +54,17 @@ export default function AboutPage() {
         </div>
       </header>
 
-      <section className="mx-auto w-full max-w-7xl px-4 pb-24 pt-28 sm:px-6 sm:pt-32">
+      <section className="mx-auto w-full max-w-7xl px-7 pb-24 pt-24 sm:px-8 sm:pt-32 lg:px-10">
         <div className="max-w-none">
-          <h1 className="max-w-[1220px] text-[38px] font-[300] leading-[1.12] tracking-normal text-zinc-950 sm:text-[50px] lg:text-[62px]">
-            Swish is a marketplace to <span className="whitespace-nowrap">democratize superintelligence.</span>
+          <h1 className="max-w-[18ch] text-[40px] font-[300] leading-[1.08] tracking-normal text-zinc-950 sm:max-w-[22ch] sm:text-[52px] lg:max-w-[1220px] lg:text-[62px]">
+            Swish is a marketplace <span className="whitespace-nowrap">to democratize</span> superintelligence.
           </h1>
-          <p className="mt-8 max-w-3xl text-lg font-[430] leading-8 text-zinc-500">
+          <p className="mt-6 max-w-3xl text-lg font-[430] leading-8 text-zinc-500 sm:mt-8">
             Swish is an AI marketplace. Create your own custom AIs and share them with the world.
           </p>
         </div>
 
-        <section className="mt-24 max-w-5xl">
+        <section className="mt-20 max-w-5xl sm:mt-24">
           <div>
             <h2 className="text-[28px] font-[430] leading-tight tracking-normal text-zinc-950 sm:text-[32px]">
               Documentation
