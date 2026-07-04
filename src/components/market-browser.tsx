@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePrivy } from "@privy-io/react-auth";
-import { Home, Plus, Search } from "lucide-react";
+import { Home, Info, Plus, Search } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { RefObject } from "react";
 
@@ -135,32 +135,39 @@ function MobileBottomNavShell({
   return (
     <nav
       aria-label="Mobile primary"
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-[#e9e8e3] bg-white/95 px-6 pb-[calc(env(safe-area-inset-bottom)+10px)] pt-2 shadow-[0_-12px_28px_rgba(0,0,0,0.06)] backdrop-blur-xl md:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-[#e9e8e3] bg-white/90 px-6 pb-[calc(env(safe-area-inset-bottom)+12px)] pt-3 shadow-[0_-12px_28px_rgba(0,0,0,0.06)] backdrop-blur-xl md:hidden"
     >
-      <div className="mx-auto flex max-w-md items-center justify-between">
+      <div className="mx-auto grid max-w-md grid-cols-4 items-center">
         <Link
-          className="flex min-w-16 flex-col items-center gap-1 text-[11px] font-[600] text-zinc-950"
+          className="flex h-12 flex-col items-center justify-center gap-1 text-[10px] font-[600] text-zinc-950"
           href="/"
         >
-          <Home className="h-5 w-5" strokeWidth={2.2} />
+          <Home className="h-6 w-6" strokeWidth={2.35} />
           Markets
         </Link>
         <button
-          className="flex min-w-16 flex-col items-center gap-1 text-[11px] font-[600] text-zinc-500 transition hover:text-zinc-950"
+          className="flex h-12 flex-col items-center justify-center gap-1 text-[10px] font-[600] text-zinc-500 transition hover:text-zinc-950"
           onClick={onSearchClick}
           type="button"
         >
-          <Search className="h-5 w-5" strokeWidth={2.2} />
+          <Search className="h-6 w-6" strokeWidth={2.35} />
           Search
         </button>
         <button
-          className="inline-flex h-11 items-center gap-1.5 rounded-full bg-blue-600 px-5 text-sm font-[650] text-white shadow-sm shadow-blue-600/20 transition hover:bg-blue-500"
+          className="mx-auto flex h-12 min-w-20 flex-col items-center justify-center rounded-2xl bg-[#f0f0f0] px-5 text-zinc-500 transition hover:bg-[#e8e8e8] hover:text-zinc-950"
           onClick={onCreateClick}
           type="button"
+          aria-label="Create"
         >
-          <Plus className="h-4 w-4" strokeWidth={2.4} />
-          Create
+          <Plus className="h-7 w-7" strokeWidth={2.2} />
         </button>
+        <Link
+          className="flex h-12 flex-col items-center justify-center gap-1 text-[10px] font-[600] text-zinc-500 transition hover:text-zinc-950"
+          href="/about"
+        >
+          <Info className="h-6 w-6" strokeWidth={2.35} />
+          Info
+        </Link>
       </div>
     </nav>
   );
