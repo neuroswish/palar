@@ -131,11 +131,11 @@ function MessageBubble({ message }: { message: ChatMessage }) {
     <div
       className={
         isUser
-          ? "ml-auto mr-1 max-w-2xl rounded-full bg-zinc-950 px-5 py-3 text-white"
-          : "ml-1 max-w-2xl rounded-full border border-[#eef0f4] bg-[#fafafa] px-5 py-3"
+          ? "ml-auto mr-1 max-w-2xl rounded-full bg-zinc-950 px-6 py-4 text-white"
+          : "ml-1 max-w-3xl px-0 py-1"
       }
     >
-      <p className={isUser ? "text-sm font-[440] leading-6 text-white/80" : "text-sm font-[440] leading-6 text-zinc-500"}>
+      <p className={isUser ? "text-sm font-[440] leading-6 text-white/85" : "text-base font-[430] leading-7 text-zinc-950"}>
         {message.text}
       </p>
     </div>
@@ -274,14 +274,14 @@ export default async function MarketPage({ params }: MarketPageProps) {
 
         <section className="mt-8 md:hidden">
           <div className="flex flex-col gap-5 pb-4">
-            <div className="ml-1 max-w-2xl rounded-full border border-[#eef0f4] bg-[#fafafa] px-5 py-3">
-              <p className="text-sm font-[440] leading-6 text-zinc-500">
+            <div className="ml-1 max-w-3xl px-0 py-1">
+              <p className="text-base font-[430] leading-7 text-zinc-950">
                 Start this market and I will gather the right inputs, run the AI, and show the output here.
               </p>
             </div>
 
-            <div className="ml-auto mr-1 max-w-2xl rounded-full bg-zinc-950 px-5 py-3 text-white">
-              <p className="text-sm font-[440] leading-6 text-white/80">{market.examples[0]}</p>
+            <div className="ml-auto mr-1 max-w-2xl rounded-full bg-zinc-950 px-6 py-4 text-white">
+              <p className="text-sm font-[440] leading-6 text-white/85">{market.examples[0]}</p>
             </div>
 
             {chatMessages.slice(0, 2).map((message) => (
@@ -305,14 +305,14 @@ export default async function MarketPage({ params }: MarketPageProps) {
             <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-7 bg-gradient-to-b from-white via-white/75 to-transparent backdrop-blur-[1px]" />
 
             <MarketWorkspaceScroller className="absolute inset-0 flex flex-col gap-5 overflow-y-auto overscroll-y-contain px-5 pb-32 pt-8 [scrollbar-width:none] sm:px-6 lg:px-8 [&::-webkit-scrollbar]:hidden">
-              <div className="ml-1 max-w-2xl rounded-full border border-[#eef0f4] bg-[#fafafa] px-5 py-3">
-                <p className="text-sm font-[440] leading-6 text-zinc-500">
+              <div className="ml-1 max-w-3xl px-0 py-1">
+                <p className="text-base font-[430] leading-7 text-zinc-950">
                   Start this market and I will gather the right inputs, run the AI, and show the output here.
                 </p>
               </div>
 
-              <div className="ml-auto mr-1 max-w-2xl rounded-full bg-zinc-950 px-5 py-3 text-white">
-                <p className="text-sm font-[440] leading-6 text-white/80">{market.examples[0]}</p>
+              <div className="ml-auto mr-1 max-w-2xl rounded-full bg-zinc-950 px-6 py-4 text-white">
+                <p className="text-sm font-[440] leading-6 text-white/85">{market.examples[0]}</p>
               </div>
 
               {chatMessages.slice(0, 2).map((message) => (
