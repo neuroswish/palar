@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePrivy } from "@privy-io/react-auth";
-import { Search } from "lucide-react";
+import { Home, Plus, Search } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { RefObject } from "react";
 
@@ -125,6 +125,86 @@ function CreateNav({ onOpenCreate }: { onOpenCreate: () => void }) {
   return <PrivyCreateNav onOpenCreate={onOpenCreate} />;
 }
 
+function MobileBottomNavShell({
+  onCreateClick,
+  onSearchClick,
+}: {
+  onCreateClick: () => void;
+  onSearchClick: () => void;
+}) {
+  return (
+    <nav
+      aria-label="Mobile primary"
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-[#e9e8e3] bg-white/95 px-6 pb-[calc(env(safe-area-inset-bottom)+10px)] pt-2 shadow-[0_-12px_28px_rgba(0,0,0,0.06)] backdrop-blur-xl md:hidden"
+    >
+      <div className="mx-auto flex max-w-md items-center justify-between">
+        <Link
+          className="flex min-w-16 flex-col items-center gap-1 text-[11px] font-[600] text-zinc-950"
+          href="/"
+        >
+          <Home className="h-5 w-5" strokeWidth={2.2} />
+          Markets
+        </Link>
+        <button
+          className="flex min-w-16 flex-col items-center gap-1 text-[11px] font-[600] text-zinc-500 transition hover:text-zinc-950"
+          onClick={onSearchClick}
+          type="button"
+        >
+          <Search className="h-5 w-5" strokeWidth={2.2} />
+          Search
+        </button>
+        <button
+          className="inline-flex h-11 items-center gap-1.5 rounded-full bg-blue-600 px-5 text-sm font-[650] text-white shadow-sm shadow-blue-600/20 transition hover:bg-blue-500"
+          onClick={onCreateClick}
+          type="button"
+        >
+          <Plus className="h-4 w-4" strokeWidth={2.4} />
+          Create
+        </button>
+      </div>
+    </nav>
+  );
+}
+
+function PrivyMobileBottomNav({
+  onOpenCreate,
+  onSearchClick,
+}: {
+  onOpenCreate: () => void;
+  onSearchClick: () => void;
+}) {
+  const { authenticated, login, ready } = usePrivy();
+
+  const handleCreateClick = () => {
+    if (!ready) {
+      return;
+    }
+
+    if (!authenticated) {
+      login({ loginMethods: ["email"] });
+      return;
+    }
+
+    onOpenCreate();
+  };
+
+  return <MobileBottomNavShell onCreateClick={handleCreateClick} onSearchClick={onSearchClick} />;
+}
+
+function MobileBottomNav({
+  onOpenCreate,
+  onSearchClick,
+}: {
+  onOpenCreate: () => void;
+  onSearchClick: () => void;
+}) {
+  if (!isPrivyConfigured) {
+    return <MobileBottomNavShell onCreateClick={onOpenCreate} onSearchClick={onSearchClick} />;
+  }
+
+  return <PrivyMobileBottomNav onOpenCreate={onOpenCreate} onSearchClick={onSearchClick} />;
+}
+
 export function MarketBrowser({ markets }: { markets: Market[] }) {
   const [activeCategory, setActiveCategory] = useState("All");
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
@@ -201,7 +281,9 @@ export function MarketBrowser({ markets }: { markets: Market[] }) {
             setQuery={setQuery}
           />
           <div className="ml-auto flex shrink-0 items-center gap-4 md:ml-0">
-            <CreateNav onOpenCreate={() => setIsCreateModalOpen(true)} />
+            <div className="hidden md:block">
+              <CreateNav onOpenCreate={() => setIsCreateModalOpen(true)} />
+            </div>
             <AuthButton />
           </div>
         </div>
@@ -212,7 +294,7 @@ export function MarketBrowser({ markets }: { markets: Market[] }) {
         <div className="pointer-events-none absolute inset-x-0 top-full h-3 bg-gradient-to-b from-white/80 via-white/35 to-transparent" />
       </header>
 
-      <section className="mx-auto w-full max-w-7xl px-4 pb-20 pt-[104px] sm:px-6 md:pt-16">
+      <section className="mx-auto w-full max-w-7xl px-4 pb-32 pt-[104px] sm:px-6 md:pb-20 md:pt-16">
         <div className="relative -mx-4 sm:-mx-6">
           <div className="overflow-x-auto px-4 pb-2 pt-4 [scrollbar-width:none] sm:px-6 [&::-webkit-scrollbar]:hidden">
             <div className="flex min-w-max items-center gap-1">
@@ -250,6 +332,10 @@ export function MarketBrowser({ markets }: { markets: Market[] }) {
           <div className="mt-16 text-center text-sm font-[500] text-zinc-400">No markets found</div>
         ) : null}
       </section>
+      <MobileBottomNav
+        onOpenCreate={() => setIsCreateModalOpen(true)}
+        onSearchClick={focusSearch}
+      />
       <CreateAiModal open={isCreateModalOpen} onOpenChange={setIsCreateModalOpen} />
     </main>
   );
