@@ -6,6 +6,11 @@ import { ArrowUp, ImageIcon, Paperclip, Smile } from "lucide-react";
 import { AuthButton } from "@/components/auth-button";
 import { MarketAvatar } from "@/components/market-avatar";
 import { MarketWorkspaceScroller } from "@/components/market-workspace-scroller";
+import {
+  MobileMarketConversation,
+  type MobileChatMessage,
+  type MobileCommentPreview,
+} from "@/components/mobile-market-conversation";
 import { getMarketBySlug, getMarketSlugs, type Market } from "@/lib/markets";
 
 type MarketPageProps = {
@@ -24,7 +29,7 @@ export async function generateStaticParams() {
   }));
 }
 
-const commentPreviews = [
+const commentPreviews: MobileCommentPreview[] = [
   {
     author: "maya",
     text: "Would be useful if this could remember my preferences after the first run.",
@@ -72,7 +77,7 @@ const commentPreviews = [
   },
 ];
 
-const dummyChatMessages = [
+const dummyChatMessages: MobileChatMessage[] = [
   {
     side: "ai",
     text: "I can check Kith Soho, Williamsburg, and nearby retailers that tend to carry Kith collaborations. Share your size and any colorways you care about.",
@@ -95,7 +100,7 @@ const dummyChatMessages = [
   },
 ];
 
-const personalTrainerChatMessages = [
+const personalTrainerChatMessages: MobileChatMessage[] = [
   {
     side: "ai",
     text: "I can build a plan around your goal, schedule, equipment, training history, and any injuries. Tell me what you want to change first.",
@@ -118,7 +123,7 @@ const personalTrainerChatMessages = [
   },
 ];
 
-type ChatMessage = (typeof dummyChatMessages)[number];
+type ChatMessage = MobileChatMessage;
 
 function getChatMessages(market: { slug: string }) {
   return market.slug === "personal-trainer" ? personalTrainerChatMessages : dummyChatMessages;
@@ -272,33 +277,7 @@ export default async function MarketPage({ params }: MarketPageProps) {
 
         <p className="pt-5 text-base font-[440] leading-7 text-zinc-500 md:hidden">{market.description}</p>
 
-        <section className="mt-8 md:hidden">
-          <div className="flex flex-col gap-5 pb-4">
-            <div className="ml-1 max-w-3xl px-0 py-1">
-              <p className="text-base font-[430] leading-7 text-zinc-950">
-                Start this market and I will gather the right inputs, run the AI, and show the output here.
-              </p>
-            </div>
-
-            <div className="ml-auto mr-1 max-w-2xl rounded-full bg-zinc-950 px-6 py-4 text-white">
-              <p className="text-sm font-[440] leading-6 text-white/85">{market.examples[0]}</p>
-            </div>
-
-            {chatMessages.slice(0, 2).map((message) => (
-              <MessageBubble key={message.text} message={message} />
-            ))}
-
-            <DraftOutputPreview market={market} />
-
-            {chatMessages.slice(2).map((message) => (
-              <MessageBubble key={message.text} message={message} />
-            ))}
-          </div>
-        </section>
-
-        <div className="fixed inset-x-0 bottom-0 z-30 bg-gradient-to-t from-white via-white to-white/0 px-4 pb-[calc(env(safe-area-inset-bottom)+14px)] pt-9 md:hidden">
-          <PromptInput market={market} />
-        </div>
+        <MobileMarketConversation comments={commentPreviews} market={market} messages={chatMessages} />
 
         <section className="mt-10 hidden overflow-hidden rounded-[18px] border border-[#e2e7f4] bg-white shadow-[0_1px_2px_rgba(17,24,39,0.04)] md:block">
           <div className="relative min-h-[560px] bg-white">
@@ -333,7 +312,7 @@ export default async function MarketPage({ params }: MarketPageProps) {
           </div>
         </section>
 
-        <section className="mt-10">
+        <section className="mt-10 hidden md:block">
           <div className="flex flex-wrap items-center gap-x-8 gap-y-3 text-xl font-[560] leading-8">
             <button className="text-zinc-950" type="button">
               Comments ({commentPreviews.length})
