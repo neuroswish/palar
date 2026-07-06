@@ -319,7 +319,7 @@ export function MarketBrowser({ markets }: { markets: Market[] }) {
         >
           <div className="flex min-w-0 items-center gap-5">
             <Link className="flex shrink-0 items-center gap-2" href="/">
-              <span className="text-lg font-semibold tracking-normal">swish</span>
+              <span className="text-lg font-semibold tracking-normal">ares</span>
             </Link>
           </div>
           <MarketSearch

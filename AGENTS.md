@@ -5,6 +5,19 @@ Ares is a production Next.js app for browsing, creating, and running AI agent ma
 
 Markets are backed by Supabase, authentication is handled by Privy, and deployments run on Vercel. Keep the app lightweight until product usage proves we need more infrastructure.
 
+## Fresh Thread Startup
+When starting in a fresh Codex thread, treat this file as the durable initializer for the repo. The user should not need to paste a long setup prompt.
+
+Default startup checklist:
+- Confirm the repo root is `/Users/neuroswish/Documents/Projects/ares`.
+- Read this file first.
+- Read `docs/codex-workflow.md`.
+- Read `docs/codex-prompts.md` if present.
+- Inspect `git status --short --branch`, current branch, `git worktree list`, and recent commits before making changes.
+- Summarize current repo state and active branches/worktrees before beginning substantial work.
+
+If the user simply says to work on Ares, continue from these repo instructions and ask only for task-specific details that cannot be inferred safely.
+
 ## Commands
 - Install: `bun install`
 - Dev server: `bun run dev`

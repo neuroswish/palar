@@ -27,7 +27,7 @@ function PrivyAuthButton() {
   }
 
   if (authenticated) {
-    const displayName = user?.email?.address ?? "Swish profile";
+    const displayName = user?.email?.address ?? "Ares profile";
 
     return (
       <div className="flex items-center gap-3">

@@ -191,7 +191,7 @@ function CreateAiModalContent({ onClose }: { onClose: () => void }) {
   const nameInputRef = useRef<HTMLInputElement>(null);
   const goalCharacterLimit = 1200;
   const goalCharacterProgress = Math.min(goal.length / goalCharacterLimit, 1);
-  const creatorName = user?.email?.address ?? "Swish profile";
+  const creatorName = user?.email?.address ?? "Ares profile";
   const creatorInitial = getProfileInitial(creatorName);
 
   useEffect(() => {
