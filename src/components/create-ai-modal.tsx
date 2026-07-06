@@ -70,9 +70,11 @@ function getProfileInitial(userIdentifier: string) {
 
 function ModalShell({
   children,
+  isVisible,
   onClose,
 }: {
   children: ReactNode;
+  isVisible: boolean;
   onClose: () => void;
 }) {
   useEffect(() => {
@@ -94,10 +96,23 @@ function ModalShell({
   }, [onClose]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/36 px-3 py-4">
+    <div
+      className={[
+        "fixed inset-0 z-50 flex items-end justify-center px-0 py-0 transition-colors duration-300 md:items-center md:px-3 md:py-4",
+        isVisible ? "bg-zinc-950/12 md:bg-zinc-950/36" : "bg-zinc-950/0",
+      ].join(" ")}
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) {
+          onClose();
+        }
+      }}
+    >
       <div
         aria-modal="true"
-        className="flex max-h-[calc(100vh-2rem)] w-full max-w-[700px] flex-col overflow-hidden rounded-[22px] bg-white shadow-[0_18px_48px_rgba(15,23,42,0.16)]"
+        className={[
+          "flex h-[100dvh] max-h-[100dvh] w-full flex-col overflow-hidden bg-white shadow-[0_18px_48px_rgba(15,23,42,0.16)] transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.2,1.18,0.2,1)] md:h-auto md:max-h-[calc(100vh-2rem)] md:max-w-[700px] md:rounded-[22px]",
+          isVisible ? "translate-y-0 opacity-100 md:scale-100" : "translate-y-full opacity-0 md:translate-y-0 md:scale-[0.98]",
+        ].join(" ")}
         role="dialog"
       >
         {children}
@@ -106,9 +121,9 @@ function ModalShell({
   );
 }
 
-function DisabledCreateModal({ onClose }: { onClose: () => void }) {
+function DisabledCreateModal({ isVisible, onClose }: { isVisible: boolean; onClose: () => void }) {
   return (
-    <ModalShell onClose={onClose}>
+    <ModalShell isVisible={isVisible} onClose={onClose}>
       <div className="flex justify-end px-5 pt-4">
         <button
           aria-label="Close create AI modal"
@@ -167,7 +182,7 @@ function CharacterProgress({
   );
 }
 
-function CreateAiModalContent({ onClose }: { onClose: () => void }) {
+function CreateAiModalContent({ isVisible, onClose }: { isVisible: boolean; onClose: () => void }) {
   const router = useRouter();
   const { getAccessToken, user } = usePrivy();
   const [step, setStep] = useState(0);
@@ -332,7 +347,7 @@ function CreateAiModalContent({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <ModalShell onClose={onClose}>
+    <ModalShell isVisible={isVisible} onClose={onClose}>
       <div className="flex items-center justify-between px-4 pb-0 pt-3 sm:px-6">
         <p className="text-base font-[650] text-zinc-950">Create AI</p>
         <button
@@ -578,7 +593,10 @@ function CreateAiModalContent({ onClose }: { onClose: () => void }) {
                 onClick={showExampleGoal}
                 type="button"
               >
-                <Dices className="h-4 w-4 shuffle-dice-roll" key={shuffleAnimationCount} />
+                <Dices
+                  className={`h-4 w-4 ${shuffleAnimationCount > 0 ? "shuffle-dice-roll" : ""}`}
+                  key={shuffleAnimationCount}
+                />
                 Shuffle
               </button>
             )}
@@ -629,15 +647,71 @@ function CreateAiModalContent({ onClose }: { onClose: () => void }) {
 }
 
 export function CreateAiModal({ onOpenChange, open }: CreateAiModalProps) {
-  if (!open) {
+  const [isVisible, setIsVisible] = useState(false);
+  const [shouldRender, setShouldRender] = useState(open);
+  const closeTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    let openFrame = 0;
+    let visibleFrame = 0;
+
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+
+    if (open) {
+      openFrame = window.requestAnimationFrame(() => {
+        setShouldRender(true);
+        visibleFrame = window.requestAnimationFrame(() => setIsVisible(true));
+      });
+
+      return () => {
+        window.cancelAnimationFrame(openFrame);
+        window.cancelAnimationFrame(visibleFrame);
+      };
+    }
+
+    openFrame = window.requestAnimationFrame(() => {
+      setIsVisible(false);
+      closeTimerRef.current = window.setTimeout(() => {
+        setShouldRender(false);
+        closeTimerRef.current = null;
+      }, 300);
+    });
+
+    return () => {
+      window.cancelAnimationFrame(openFrame);
+      window.cancelAnimationFrame(visibleFrame);
+
+      if (closeTimerRef.current !== null) {
+        window.clearTimeout(closeTimerRef.current);
+        closeTimerRef.current = null;
+      }
+    };
+  }, [open]);
+
+  const closeModal = () => {
+    setIsVisible(false);
+
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+    }
+
+    closeTimerRef.current = window.setTimeout(() => {
+      setShouldRender(false);
+      closeTimerRef.current = null;
+      onOpenChange(false);
+    }, 300);
+  };
+
+  if (!shouldRender) {
     return null;
   }
 
-  const closeModal = () => onOpenChange(false);
-
   if (!isPrivyConfigured) {
-    return <DisabledCreateModal onClose={closeModal} />;
+    return <DisabledCreateModal isVisible={isVisible} onClose={closeModal} />;
   }
 
-  return <CreateAiModalContent onClose={closeModal} />;
+  return <CreateAiModalContent isVisible={isVisible} onClose={closeModal} />;
 }
