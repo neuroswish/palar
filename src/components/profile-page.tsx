@@ -3,20 +3,14 @@
 import Link from "next/link";
 import { useState } from "react";
 import { usePrivy } from "@privy-io/react-auth";
-import { useWallets } from "@privy-io/react-auth/solana";
 
 import { AuthButton } from "@/components/auth-button";
-
-function formatAddress(address: string) {
-  return `${address.slice(0, 4)}...${address.slice(-4)}`;
-}
+import { MobileBottomNav } from "@/components/mobile-bottom-nav";
 
 export function ProfilePage() {
   const { authenticated, login, logout, ready, user } = usePrivy();
-  const { wallets } = useWallets();
   const [isSigningOut, setIsSigningOut] = useState(false);
 
-  const walletAddress = wallets[0]?.address;
   const emailAddress = user?.email?.address;
 
   return (
@@ -30,7 +24,7 @@ export function ProfilePage() {
         </div>
       </header>
 
-      <section className="mx-auto w-full max-w-2xl px-4 pb-20 pt-28 sm:px-6">
+      <section className="mx-auto w-full max-w-2xl px-4 pb-36 pt-28 sm:px-6 md:pb-20">
         <h1 className="text-3xl font-[650] leading-10 text-zinc-950">Profile</h1>
 
         <div className="mt-8 rounded-xl border border-[#e9e8e3] bg-white p-5 shadow-md shadow-black/[0.04]">
@@ -42,9 +36,7 @@ export function ProfilePage() {
               </div>
               <div>
                 <p className="text-xs font-[600] uppercase tracking-wide text-zinc-400">Wallet</p>
-                <p className="mt-1 text-base font-[500] text-zinc-900">
-                  {walletAddress ? formatAddress(walletAddress) : "Wallet pending"}
-                </p>
+                <p className="mt-1 text-base font-[500] text-zinc-900">Embedded wallet enabled after sign-in</p>
               </div>
               <button
                 className="h-10 rounded-lg bg-zinc-950 px-4 text-sm font-[650] text-white transition hover:bg-zinc-800 disabled:cursor-wait disabled:opacity-70"
@@ -77,6 +69,7 @@ export function ProfilePage() {
           )}
         </div>
       </section>
+      <MobileBottomNav active="profile" />
     </main>
   );
 }

@@ -109,8 +109,9 @@ function ModalShell({
     >
       <div
         aria-modal="true"
+        data-state={isVisible ? "open" : "closed"}
         className={[
-          "flex h-[100dvh] max-h-[100dvh] w-full flex-col overflow-hidden bg-white shadow-[0_18px_48px_rgba(15,23,42,0.16)] transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.2,1.18,0.2,1)] md:h-auto md:max-h-[calc(100vh-2rem)] md:max-w-[700px] md:rounded-[22px]",
+          "create-ai-sheet-panel flex h-[100dvh] max-h-[100dvh] w-full flex-col overflow-hidden bg-white shadow-[0_18px_48px_rgba(15,23,42,0.16)] transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.2,1.18,0.2,1)] md:h-auto md:max-h-[calc(100vh-2rem)] md:max-w-[700px] md:rounded-[22px]",
           isVisible ? "translate-y-0 opacity-100 md:scale-100" : "translate-y-full opacity-0 md:translate-y-0 md:scale-[0.98]",
         ].join(" ")}
         role="dialog"
@@ -677,7 +678,7 @@ export function CreateAiModal({ onOpenChange, open }: CreateAiModalProps) {
       closeTimerRef.current = window.setTimeout(() => {
         setShouldRender(false);
         closeTimerRef.current = null;
-      }, 300);
+      }, 360);
     });
 
     return () => {
@@ -702,7 +703,7 @@ export function CreateAiModal({ onOpenChange, open }: CreateAiModalProps) {
       setShouldRender(false);
       closeTimerRef.current = null;
       onOpenChange(false);
-    }, 300);
+    }, 360);
   };
 
   if (!shouldRender) {

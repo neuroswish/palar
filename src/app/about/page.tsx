@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { Copy } from "lucide-react";
 
 import { AuthButton } from "@/components/auth-button";
+import { MobileBottomNav } from "@/components/mobile-bottom-nav";
 
 export const metadata: Metadata = {
   title: "About | Ares",
@@ -54,7 +55,7 @@ export default function AboutPage() {
         </div>
       </header>
 
-      <section className="mx-auto w-full max-w-7xl px-7 pb-24 pt-24 sm:px-8 sm:pt-32 lg:px-10">
+      <section className="mx-auto w-full max-w-7xl px-7 pb-36 pt-24 sm:px-8 sm:pt-32 md:pb-24 lg:px-10">
         <div className="max-w-none">
           <h1 className="max-w-[18ch] text-[40px] font-[300] leading-[1.08] tracking-normal text-zinc-950 sm:max-w-[22ch] sm:text-[52px] lg:max-w-[1220px] lg:text-[62px]">
             Ares is a marketplace <span className="whitespace-nowrap">to democratize</span> superintelligence.
@@ -127,6 +128,7 @@ export default function AboutPage() {
           </div>
         </section>
       </section>
+      <MobileBottomNav active="about" />
     </main>
   );
 }

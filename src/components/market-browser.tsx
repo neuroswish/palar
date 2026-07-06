@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePrivy } from "@privy-io/react-auth";
-import { CircleUserRound, Home, Info, Plus, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { RefObject } from "react";
 
@@ -10,6 +10,7 @@ import { isPrivyConfigured } from "@/components/app-providers";
 import { AuthButton } from "@/components/auth-button";
 import { CreateAiModal } from "@/components/create-ai-modal";
 import { MarketAvatar } from "@/components/market-avatar";
+import { MobileBottomNav } from "@/components/mobile-bottom-nav";
 import { PrimaryNav } from "@/components/primary-nav";
 import type { Market } from "@/lib/markets";
 
@@ -123,134 +124,6 @@ function CreateNav({ onOpenCreate }: { onOpenCreate: () => void }) {
   }
 
   return <PrivyCreateNav onOpenCreate={onOpenCreate} />;
-}
-
-function MobileBottomNavShell({
-  onCreateClick,
-  onProfileClick,
-  onSearchClick,
-}: {
-  onCreateClick: () => void;
-  onProfileClick: () => void;
-  onSearchClick: () => void;
-}) {
-  const iconClassName = "h-6 w-6";
-  const itemClassName =
-    "grid h-12 w-12 place-items-center rounded-full text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-950";
-
-  return (
-    <nav
-      aria-label="Mobile primary"
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-[#e9e8e3] bg-white/90 px-6 pb-[calc(env(safe-area-inset-bottom)+12px)] pt-3 shadow-[0_-12px_28px_rgba(0,0,0,0.06)] backdrop-blur-xl md:hidden"
-    >
-      <div className="mx-auto grid max-w-md grid-cols-5 items-center justify-items-center">
-        <Link
-          aria-label="Markets"
-          className={`${itemClassName} text-zinc-950`}
-          href="/"
-        >
-          <Home className={iconClassName} strokeWidth={2.25} />
-        </Link>
-        <button
-          aria-label="Search"
-          className={itemClassName}
-          onClick={onSearchClick}
-          type="button"
-        >
-          <Search className={iconClassName} strokeWidth={2.25} />
-        </button>
-        <button
-          className="grid h-12 w-20 place-items-center rounded-2xl bg-[#f0f0f0] text-zinc-500 transition hover:bg-[#e8e8e8] hover:text-zinc-950"
-          onClick={onCreateClick}
-          type="button"
-          aria-label="Create"
-        >
-          <Plus className={iconClassName} strokeWidth={2.25} />
-        </button>
-        <Link
-          aria-label="About"
-          className={itemClassName}
-          href="/about"
-        >
-          <Info className={iconClassName} strokeWidth={2.25} />
-        </Link>
-        <button
-          aria-label="Profile"
-          className={itemClassName}
-          onClick={onProfileClick}
-          type="button"
-        >
-          <CircleUserRound className={iconClassName} strokeWidth={2.25} />
-        </button>
-      </div>
-    </nav>
-  );
-}
-
-function PrivyMobileBottomNav({
-  onOpenCreate,
-  onSearchClick,
-}: {
-  onOpenCreate: () => void;
-  onSearchClick: () => void;
-}) {
-  const { authenticated, login, ready } = usePrivy();
-
-  const handleCreateClick = () => {
-    if (!ready) {
-      return;
-    }
-
-    if (!authenticated) {
-      login({ loginMethods: ["email"] });
-      return;
-    }
-
-    onOpenCreate();
-  };
-
-  const handleProfileClick = () => {
-    if (!ready) {
-      return;
-    }
-
-    if (!authenticated) {
-      login({ loginMethods: ["email"] });
-      return;
-    }
-
-    window.location.href = "/profile";
-  };
-
-  return (
-    <MobileBottomNavShell
-      onCreateClick={handleCreateClick}
-      onProfileClick={handleProfileClick}
-      onSearchClick={onSearchClick}
-    />
-  );
-}
-
-function MobileBottomNav({
-  onOpenCreate,
-  onSearchClick,
-}: {
-  onOpenCreate: () => void;
-  onSearchClick: () => void;
-}) {
-  if (!isPrivyConfigured) {
-    return (
-      <MobileBottomNavShell
-        onCreateClick={onOpenCreate}
-        onProfileClick={() => {
-          window.location.href = "/profile";
-        }}
-        onSearchClick={onSearchClick}
-      />
-    );
-  }
-
-  return <PrivyMobileBottomNav onOpenCreate={onOpenCreate} onSearchClick={onSearchClick} />;
 }
 
 export function MarketBrowser({ markets }: { markets: Market[] }) {
@@ -383,6 +256,7 @@ export function MarketBrowser({ markets }: { markets: Market[] }) {
         ) : null}
       </section>
       <MobileBottomNav
+        active="markets"
         onOpenCreate={() => setIsCreateModalOpen(true)}
         onSearchClick={focusSearch}
       />

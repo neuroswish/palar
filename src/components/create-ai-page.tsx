@@ -7,6 +7,7 @@ import { useState } from "react";
 import { isPrivyConfigured } from "@/components/app-providers";
 import { AuthButton } from "@/components/auth-button";
 import { CreateAiModal } from "@/components/create-ai-modal";
+import { MobileBottomNav } from "@/components/mobile-bottom-nav";
 import { PrimaryNav } from "@/components/primary-nav";
 
 type CreatePageLayoutProps = {
@@ -35,7 +36,7 @@ function CreatePageLayout({ isModalOpen, onCreateClick, setIsModalOpen }: Create
   return (
     <main className="min-h-screen bg-white text-[#262626]">
       <CreateHeader onCreateClick={onCreateClick} />
-      <section className="mx-auto flex min-h-screen w-full max-w-2xl flex-col items-center justify-center px-4 pb-16 pt-24 text-center">
+      <section className="mx-auto flex min-h-screen w-full max-w-2xl flex-col items-center justify-center px-4 pb-36 pt-24 text-center md:pb-16">
         <h1 className="text-[34px] font-[680] leading-[1.08] tracking-normal text-zinc-950 sm:text-[42px]">
           Create your AI
         </h1>
@@ -50,6 +51,7 @@ function CreatePageLayout({ isModalOpen, onCreateClick, setIsModalOpen }: Create
           Open creator
         </button>
       </section>
+      <MobileBottomNav active="create" onOpenCreate={onCreateClick} />
       <CreateAiModal open={isModalOpen} onOpenChange={setIsModalOpen} />
     </main>
   );
