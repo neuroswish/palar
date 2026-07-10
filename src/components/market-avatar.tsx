@@ -8,15 +8,25 @@ type MarketAvatarProps = Pick<Market, "accent" | "avatar" | "image" | "imageAlt"
 };
 
 export function MarketAvatar({ accent, avatar, image, imageAlt, emoji, size = "sm" }: MarketAvatarProps) {
+  const avatarSize = size === "lg" ? 80 : 38;
   const shellSize = size === "lg" ? "h-20 w-20 rounded-md" : "h-[38px] w-[38px] rounded-sm";
-  const imageSize = size === "lg" ? "80px" : "38px";
+  const imageSize = `${avatarSize}px`;
 
   return (
     <div
       className={`relative flex shrink-0 items-center justify-center overflow-hidden border border-[#ecece7] bg-gradient-to-br ${shellSize} ${accent}`}
+      style={{ height: avatarSize, width: avatarSize }}
     >
       {avatar === "image" && image ? (
-        <Image className="object-contain" src={image} alt={imageAlt ?? ""} fill sizes={imageSize} />
+        <Image
+          alt={imageAlt ?? ""}
+          className="h-full w-full object-contain"
+          height={avatarSize}
+          sizes={imageSize}
+          src={image}
+          style={{ height: "100%", objectFit: "contain", width: "100%" }}
+          width={avatarSize}
+        />
       ) : null}
       {avatar === "emoji" && emoji ? (
         <span className={size === "lg" ? "text-4xl leading-none" : "text-xl leading-none"}>{emoji}</span>
