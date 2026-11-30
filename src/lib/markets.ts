@@ -438,7 +438,8 @@ export async function getMarkets() {
     .order("created_at", { ascending: true });
 
   if (error) {
-    throw new Error(`Failed to load markets: ${error.message}`);
+    console.warn(`Failed to load markets from Supabase. Falling back to seed markets: ${error.message}`);
+    return seedMarkets;
   }
 
   return appendMissingSeedMarkets(data.map(mapMarketRow));
@@ -458,7 +459,8 @@ export async function getMarketBySlug(slug: string) {
     .maybeSingle();
 
   if (error) {
-    throw new Error(`Failed to load market: ${error.message}`);
+    console.warn(`Failed to load market from Supabase. Falling back to seed market: ${error.message}`);
+    return seedMarkets.find((market) => market.slug === slug) ?? null;
   }
 
   return data ? mapMarketRow(data) : seedMarkets.find((market) => market.slug === slug) ?? null;
@@ -473,7 +475,8 @@ export async function getMarketSlugs() {
   const { data, error } = await supabase.from("markets").select("slug").eq("status", "published");
 
   if (error) {
-    throw new Error(`Failed to load market slugs: ${error.message}`);
+    console.warn(`Failed to load market slugs from Supabase. Falling back to seed slugs: ${error.message}`);
+    return seedMarkets.map((market) => market.slug);
   }
 
   return Array.from(new Set([...data.map((market) => market.slug), ...seedMarkets.map((market) => market.slug)]));
